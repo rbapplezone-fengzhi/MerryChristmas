@@ -1,5 +1,5 @@
-import { mountGift } from './gift.js?v=default-photos';
-import { deliverLetter } from './delivery.js?v=default-photos';
+import { mountGift } from './gift.js?v=selfhosted-assets';
+import { deliverLetter } from './delivery.js?v=selfhosted-assets';
 
 let active = false;
 

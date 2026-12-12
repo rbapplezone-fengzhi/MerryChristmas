@@ -1,15 +1,15 @@
 /**
  * 入口：按顺序搭好场景，先跑起渲染循环，再去后台加载手势模型。
  */
-import { CONFIG, STATE, applyQuality } from './config.js?v=default-photos';
-import { initScene, renderScene, controls, camera, mainGroup, clock } from './scene.js?v=default-photos';
-import { createTree, createDust, updateStar } from './tree.js?v=default-photos';
-import { createSnow, updateSnow } from './snow.js?v=default-photos';
-import { initPhotos, loadInitialPhotos, loadSharedPhotos, pickRandomPhoto, syncFocusedPhotoTexture } from './photos.js?v=default-photos';
-import { updateParticles } from './particle.js?v=default-photos';
-import { initUI, hideLoader } from './ui.js?v=default-photos';
-import { initDemo, updateDemo } from './demo.js?v=default-photos';
-import { sharedGreeting } from './share.js?v=default-photos';
+import { CONFIG, STATE, applyQuality } from './config.js?v=selfhosted-assets';
+import { initScene, renderScene, controls, camera, mainGroup, clock } from './scene.js?v=selfhosted-assets';
+import { createTree, createDust, updateStar } from './tree.js?v=selfhosted-assets';
+import { createSnow, updateSnow } from './snow.js?v=selfhosted-assets';
+import { initPhotos, loadInitialPhotos, loadSharedPhotos, pickRandomPhoto, syncFocusedPhotoTexture } from './photos.js?v=selfhosted-assets';
+import { updateParticles } from './particle.js?v=selfhosted-assets';
+import { initUI, hideLoader } from './ui.js?v=selfhosted-assets';
+import { initDemo, updateDemo } from './demo.js?v=selfhosted-assets';
+import { sharedGreeting } from './share.js?v=selfhosted-assets';
 
 function boot() {
     const tier = applyQuality();

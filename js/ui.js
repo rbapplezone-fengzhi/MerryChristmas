@@ -1,18 +1,18 @@
-import { initGiftEditor, mountGift, readGift } from './gift.js?v=default-photos';
-import { showLetter } from './letter.js?v=default-photos';
+import { initGiftEditor, mountGift, readGift } from './gift.js?v=selfhosted-assets';
+import { showLetter } from './letter.js?v=selfhosted-assets';
 /**
  * 界面：加载遮罩、上传按钮、首次引导、保存图片、快捷键、状态条。
  */
-import { initMusic } from './music.js?v=default-photos';
-import { controls } from './scene.js?v=default-photos';
-import { setTreeAppearance, palettes } from './tree.js?v=default-photos';
-import { CONFIG, STATE } from './config.js?v=default-photos';
-import { handleImageUpload, focusPhoto, photoCount, snapshotPhotos, focusedPhotoIndex } from './photos.js?v=default-photos';
-import { saveImage } from './capture.js?v=default-photos';
-import { isDemoMode } from './demo.js?v=default-photos';
-import { downloadGreeting, sharedGreeting } from './share.js?v=default-photos';
+import { initMusic } from './music.js?v=selfhosted-assets';
+import { controls } from './scene.js?v=selfhosted-assets';
+import { setTreeAppearance, palettes } from './tree.js?v=selfhosted-assets';
+import { CONFIG, STATE } from './config.js?v=selfhosted-assets';
+import { handleImageUpload, focusPhoto, photoCount, snapshotPhotos, focusedPhotoIndex } from './photos.js?v=selfhosted-assets';
+import { saveImage } from './capture.js?v=selfhosted-assets';
+import { isDemoMode } from './demo.js?v=selfhosted-assets';
+import { downloadGreeting, sharedGreeting } from './share.js?v=selfhosted-assets';
 
-import { initGestures, stopGestures } from './gestures.js?v=default-photos';
+import { initGestures, stopGestures } from './gestures.js?v=selfhosted-assets';
 
 let statusEl = null;
 let debugEl = null;

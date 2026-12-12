@@ -26,7 +26,7 @@ The “教学” (Gesture guide) button in the upper-right corner opens an anima
 
 **The public URL is the editor; it does not automatically create a personal hosted link for each card.** To share a card as a URL, host the exported HTML separately. The exported file contains your selected photos and message, so share it only with the intended recipients. Existing exports do not update when the editor changes; export again after editing or upgrading.
 
-The card loads its music from this project's public Site. Three.js, the hand-tracking model, and fonts also use online resources, so viewers need an internet connection. Camera access requires browser permission and a secure context; HTTPS is recommended for hosted cards.
+The exported card loads its music, Three.js, and hand-tracking model from the site where the editor was used. Viewers must be able to access that site. Camera access requires browser permission and a secure context; HTTPS is recommended for hosted cards.
 
 ## Gestures
 
@@ -46,7 +46,11 @@ The project uses plain HTML, CSS, and JavaScript modules. It needs no install or
 
     python -m http.server 8765
 
-Open http://localhost:8765/ . Serve the editor over HTTP rather than opening index.html directly. Camera access requires a secure context such as localhost or HTTPS. Three.js and MediaPipe require network access.
+Open http://localhost:8765/ . Serve the editor over HTTP rather than opening index.html directly. Camera access requires a secure context such as localhost or HTTPS. Three.js, MediaPipe runtime files, and the hand model are served from the project's vendor/ directory.
+
+### Deploy to GitHub Pages
+
+Publish index.html, css/, js/, assets/, and vendor/ together. The 3D scene and gestures need files in vendor/; omitting it will prevent the page from starting. Relative paths work under a repository subpath. GitHub Pages itself may still be unreachable on some networks; bundling dependencies removes the extra dependency on external CDNs.
 
 Optional URL parameters:
 
@@ -76,8 +80,9 @@ See [images/manifest.example.json](images/manifest.example.json). Personal image
 | assets/merry-christmas.m4a | Christmas music |
 | assets/default-*.png | Three bundled default photos |
 | images/ | Optional local preloaded photos |
+| vendor/ | Locally served Three.js, MediaPipe runtime files, and hand model |
 
-The page uses an import map to load Three.js 0.160 and MediaPipe Tasks Vision 0.10.3 from CDNs. Rendering adjusts particle counts and resolution for different devices.
+The page uses an import map to load Three.js 0.160 and MediaPipe Tasks Vision 0.10.3 from vendor/. Rendering adjusts particle counts and resolution for different devices.
 
 ## Origin and license
 

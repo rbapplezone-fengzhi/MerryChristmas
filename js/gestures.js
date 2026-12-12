@@ -5,14 +5,15 @@
  * 都只会让手势失效，绝不能影响 3D 场景的渲染 —— 旧版本把 `await initMediaPipe()`
  * 放在 init() 里且没有兜底，模型下载一失败就永远停在 loading 界面。
  */
-import { CONFIG, STATE } from './config.js?v=default-photos';
-import { controls } from './scene.js?v=default-photos';
-import { focusPhoto } from './photos.js?v=default-photos';
-import { setStatus, setDebug } from './ui.js?v=default-photos';
+import { CONFIG, STATE } from './config.js?v=selfhosted-assets';
+import { controls } from './scene.js?v=selfhosted-assets';
+import { focusPhoto } from './photos.js?v=selfhosted-assets';
+import { setStatus, setDebug } from './ui.js?v=selfhosted-assets';
 
-const WASM_PATH = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/wasm';
-const MODEL_PATH =
-    'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+const ASSET_BASE = document.getElementById('shared-greeting')?.dataset.assetBase
+    || new URL('.', document.baseURI).href;
+const WASM_PATH = new URL('vendor/mediapipe/wasm', ASSET_BASE).href;
+const MODEL_PATH = new URL('vendor/mediapipe/hand_landmarker.task', ASSET_BASE).href;
 
 const MODE_LABEL = {
     TREE: '握拳 · 聚成树',
