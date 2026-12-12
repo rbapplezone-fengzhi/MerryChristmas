@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>冬日来信 · 互动圣诞贺卡</title>
+    <meta name="description" content="用手势和照片点亮的 3D 粒子圣诞树，基于 Three.js 与 MediaPipe。">
+    <meta name="theme-color" content="#050d1a">
+
+    <!-- 分享到社交平台时的预览卡片 -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="冬日来信 · 互动圣诞贺卡">
+    <meta property="og:description" content="挥挥手就能让这棵粒子圣诞树炸裂成星云，还能把你的照片挂上去。Three.js + MediaPipe，纯前端。">
+    <meta property="og:image" content="assets/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Noto+Serif+SC:wght@500;600&family=DM+Sans:wght@500;600;700&display=swap">
+    <link rel="stylesheet" href="css/style.css?v=default-photos">
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+            "@mediapipe/tasks-vision": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/+esm"
+        }
+    }
+    </script>
+</head>
+<body>
+
+    <div id="loader">
+        <div class="spinner"></div>
+        <div class="loader-text">Loading Memories</div>
+    </div>
+
+    <main id="ui-layer">
+      <div id="scene-stage">
+        <div id="canvas-container"></div>
+        <header class="scene-title">
+            <div class="greeting-title">
+                <h1>圣诞快乐</h1>
+                <p lang="en">Merry Christmas</p>
+            </div>
+            <button class="music-button" id="music-btn" type="button" aria-label="播放圣诞音乐" aria-pressed="false" title="播放或暂停音乐">
+                <span class="music-note" aria-hidden="true">♫</span>
+                <span class="music-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+            </button>
+            <span id="music-feedback" class="music-feedback" role="status" aria-live="polite" hidden></span>
+            <button class="help-button" id="help-btn" type="button" aria-label="手势教学" title="手势教学">教学</button>
+        </header>
+      </div>
+
+        <div class="controls-wrapper">
+            <details class="tree-settings">
+                <summary>自定义圣诞树</summary>
+                <div class="style-fields">
+                    <fieldset class="shape-field">
+                        <legend>树形</legend>
+                        <div id="tree-shapes" class="shape-options" role="group" aria-label="树形">
+                            <button type="button" data-shape="ribbon" aria-pressed="true">星轨光树</button>
+                            <button type="button" data-shape="classic" aria-pressed="false">经典粒子</button>
+                            <button type="button" data-shape="tiered" aria-pressed="false">雪松叠影</button>
+                            <button type="button" data-shape="crystal" aria-pressed="false">水晶棱塔</button>
+                        </div>
+                    </fieldset>
+                    <fieldset class="color-field">
+                        <legend>主色</legend>
+                        <span id="selected-color" aria-live="polite"></span>
+                        <div id="tree-colors" class="color-swatches" role="group" aria-label="主色"></div>
+                    </fieldset>
+                </div>
+            </details>
+            <div class="setup-actions">
+                <label class="photo-picker">
+                    添加照片
+                    <input type="file" id="file-input" multiple accept="image/*" aria-describedby="photo-status">
+                </label>
+                <button id="camera-btn" type="button" aria-pressed="false">开启手势</button>
+            </div>
+            <div class="photo-actions photo-navigation">
+                <button id="photo-btn" class="photo-toggle" type="button" aria-pressed="false">看照片</button>
+                <button id="next-photo" class="photo-toggle" type="button" hidden>下一张</button>
+            </div>
+            <div class="photo-actions">
+                <button id="gift-btn" class="photo-toggle" type="button">打开礼物</button>
+                <button id="share-btn" class="photo-toggle" type="button">分享贺卡</button>
+            </div>
+            <p id="photo-status" role="status">最多 <span data-photo-limit></span> 张，可多选或分批添加</p>
+            <p id="status-info" role="status">拖动旋转 · 双指缩放</p>
+        </div>
+    </main>
+
+    <dialog id="onboarding" aria-labelledby="gesture-guide-heading">
+        <section class="onboarding-card">
+            <h2 id="gesture-guide-heading">手势教学</h2>
+            <figure class="gesture-guide">
+                <img id="gesture-recording" data-src="assets/gesture-guide.gif" width="480" height="240"
+                    alt="动画演示握拳聚合树，张手散开，拇指和食指捏合抓取照片，松手后照片继续停留">
+                <figcaption>
+                    <button id="replay-gesture" type="button" class="upload-btn">重播动画</button>
+                    <span id="gesture-guide-status" role="status"></span>
+                </figcaption>
+            </figure>
+            <ul class="gesture-list">
+                <li>
+                    <span class="gesture-emoji" aria-hidden="true">✊</span>
+                    <strong>握拳</strong>
+                    <span>聚合成圣诞树。</span>
+                </li>
+                <li>
+                    <span class="gesture-emoji" aria-hidden="true">🖐️</span>
+                    <strong>张开手掌</strong>
+                    <span>散成星云，左右移动手掌可转动视角。</span>
+                </li>
+                <li>
+                    <span class="gesture-emoji" aria-hidden="true">🤏</span>
+                    <strong>拇指和食指轻碰</strong>
+                    <span>其他手指自然伸开。抓住后可以松手继续看，再捏一次可换照片。想退出时，稳稳地握拳或张开手掌。</span>
+                </li>
+            </ul>
+            <p class="onboarding-note">点「开启手势」，让手掌完整进入摄像头画面。</p>
+            <p class="onboarding-note editor-guide-note">制作时最多可添加 <span data-photo-limit></span> 张照片，可分批添加。</p>
+            <div class="onboarding-actions">
+                <button class="upload-btn" id="save-btn" type="button">保存画面</button>
+                <button class="upload-btn" id="onboarding-close" type="button">完成</button>
+            </div>
+        </section>
+    </dialog>
+
+    <dialog id="gift-dialog">
+        <form method="dialog">
+            <h2>冬日礼物</h2>
+            <p id="gift-note"></p>
+            <div id="gift-editor">
+                <label>收件人<input id="gift-recipient" maxlength="24" placeholder="例如：小雪"></label>
+                <label>写在信上的祝福<textarea id="gift-message" maxlength="160" rows="3"></textarea></label>
+                <fieldset class="gift-packages">
+                    <legend>选一款惊喜</legend>
+                    <label><input type="radio" name="gift-kind" value="scratch" checked><span>幸运刮刮卡</span></label>
+                    <label><input type="radio" name="gift-kind" value="voucher"><span>专属心愿券</span></label>
+                    <label><input type="radio" name="gift-kind" value="memory"><span>照片盲盒</span></label>
+                </fieldset>
+                <label id="gift-surprise-field"><span id="gift-surprise-label">刮开后看到的话</span>
+                    <input id="gift-surprise" maxlength="90" placeholder="留空也可以使用默认惊喜">
+                </label>
+            </div>
+            <button class="upload-btn" id="preview-letter" type="button">预览拆信效果</button>
+            <button class="upload-btn">合上礼物</button>
+        </form>
+    </dialog>
+
+    <audio id="christmas-audio" src="assets/merry-christmas.m4a" preload="none" playsinline loop hidden></audio>
+
+    <section id="letter-intro" role="dialog" aria-modal="true" aria-label="圣诞来信" hidden>
+        <canvas id="letter-particles" aria-hidden="true"></canvas>
+        <button id="skip-delivery" type="button">跳过动画</button>
+        <div class="letter-content">
+            <button id="open-letter" class="envelope" type="button" aria-label="拆开圣诞信封">
+                <span class="envelope-paper" aria-hidden="true"></span>
+                <span class="envelope-flap" aria-hidden="true"></span>
+                <span class="envelope-seal" aria-hidden="true"><i></i></span>
+                <span class="envelope-mark" aria-hidden="true">WINTER<br>POST</span>
+            </button>
+            <h2 id="letter-heading">冬日来信</h2>
+            <button id="read-letter" class="letter-action" type="button">拆开信封</button>
+        </div>
+        <article class="letter-card" hidden>
+            <div class="letter-gift" aria-hidden="true"><i></i><b></b></div>
+            <h2>圣诞快乐</h2>
+            <span class="letter-script" lang="en" aria-hidden="true">Merry Christmas</span>
+            <p id="letter-recipient" hidden></p>
+            <p id="letter-message"></p>
+            <div id="letter-surprise" hidden></div>
+            <button id="reveal-tree" class="letter-action" type="button">打开圣诞礼物</button>
+        </article>
+    </section>
+
+    <div id="webcam-wrapper" hidden>
+        <video id="webcam" autoplay playsinline muted></video>
+        <button id="preview-size" type="button" aria-pressed="false">放大</button>
+        <div id="debug-info">—</div>
+    </div>
+
+    <script>
+        const loader = document.getElementById('loader');
+        function showStartupError(message) {
+            if (!loader.isConnected || loader.style.opacity === '0') return;
+            loader.querySelector('.spinner').hidden = true;
+            loader.querySelector('.loader-text').textContent = message;
+            loader.setAttribute('role', 'alert');
+        }
+
+        if (location.protocol === 'file:') {
+            showStartupError('请通过本地网页服务打开此页面');
+            const link = document.createElement('a');
+            link.className = 'upload-btn startup-link';
+            link.href = 'http://127.0.0.1:8765/';
+            link.textContent = '打开本地预览';
+            loader.append(link);
+        } else {
+            const timeout = setTimeout(() => {
+                showStartupError('加载超时，请检查网络连接后刷新页面');
+            }, 20000);
+            import('./js/main.js?v=default-photos').catch((error) => {
+                console.error('[tree] 启动失败', error);
+                showStartupError('无法启动 3D 场景，请检查网络和浏览器的 WebGL 支持后刷新');
+            }).finally(() => clearTimeout(timeout));
+        }
+    </script>
+</body>
+</html>
