@@ -8,7 +8,11 @@ const modules = [
     'capture', 'config', 'delivery', 'demo', 'gestures', 'gift', 'letter', 'main', 'music', 'particle', 'photos',
     'scene', 'share', 'snow', 'tree', 'ui', 'utils',
 ];
-const sharedMusicUrl = 'https://winter-letter-christmas.magnificentclout17.chatgpt.site/assets/merry-christmas.m4a';
+const publicAssetBase = 'https://winter-letter-christmas.magnificentclout17.chatgpt.site/';
+
+function assetBaseForExport() {
+    return location.protocol === 'https:' ? new URL('.', location.href).href : publicAssetBase;
+}
 
 async function readSource(path) {
     const response = await fetch(path, { cache: 'no-cache' });
@@ -34,10 +38,14 @@ export async function downloadGreeting(greeting) {
         ...modules.map((name) => readSource(`./js/${name}.js`)),
     ]);
     const page = new DOMParser().parseFromString(html, 'text/html');
+    const assetBase = assetBaseForExport();
     page.getElementById('gesture-recording').dataset.src = tutorial;
-    page.getElementById('christmas-audio').src = sharedMusicUrl;
+    page.getElementById('christmas-audio').src = new URL('assets/merry-christmas.m4a', assetBase).href;
     const importMap = page.querySelector('script[type="importmap"]');
     const imports = JSON.parse(importMap.textContent).imports;
+    imports.three = new URL('vendor/three/build/three.module.js', assetBase).href;
+    imports['three/addons/'] = new URL('vendor/three/examples/jsm/', assetBase).href;
+    imports['@mediapipe/tasks-vision'] = new URL('vendor/mediapipe/vision_bundle.mjs', assetBase).href;
     modules.forEach((name, index) => {
         const source = sources[index].replace(/(['"])\.\/([\w-]+)\.js(?:\?[^'"]+)?\1/g, '$1tree-app/$2$1');
         imports[`tree-app/${name}`] = `data:text/javascript;charset=utf-8,${encodeURIComponent(source)}`;
@@ -47,11 +55,12 @@ export async function downloadGreeting(greeting) {
     const data = page.createElement('script');
     data.id = 'shared-greeting';
     data.type = 'application/json';
+    data.dataset.assetBase = assetBase;
     data.textContent = JSON.stringify(greeting).replaceAll('<', '\\u003c');
     page.head.append(data);
 
     const style = page.createElement('style');
-    style.textContent = css;
+    style.textContent = css.replaceAll('../assets/fonts/', new URL('assets/fonts/', assetBase).href);
     page.querySelector('link[href^="css/style.css"]').replaceWith(style);
     page.querySelector('body > script:last-of-type').textContent = `
         import('tree-app/main').catch((error) => {

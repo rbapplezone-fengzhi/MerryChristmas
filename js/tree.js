@@ -6,10 +6,10 @@
  * 这是中低端设备能跑满帧的关键。
  */
 import * as THREE from 'three';
-import { CONFIG } from './config.js?v=default-photos';
-import { mainGroup, camera, clock } from './scene.js?v=default-photos';
-import { Particle, particleSystem, registerInstancedMesh } from './particle.js?v=default-photos';
-import { createCaneTexture, createSnowflakeTexture } from './utils.js?v=default-photos';
+import { CONFIG } from './config.js?v=selfhosted-assets';
+import { mainGroup, camera, clock } from './scene.js?v=selfhosted-assets';
+import { Particle, particleSystem, registerInstancedMesh } from './particle.js?v=selfhosted-assets';
+import { createCaneTexture, createSnowflakeTexture } from './utils.js?v=selfhosted-assets';
 
 let star = null;
 let ornamentMaterials;

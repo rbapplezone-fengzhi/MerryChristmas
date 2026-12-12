@@ -26,7 +26,7 @@
 
 **当前公开网址是制作页，不会自动为每张贺卡生成专属在线链接。** 若希望收件人直接通过网址打开你制作的贺卡，需要把导出的 HTML 单独托管。导出的文件包含所选照片和祝福，请只发给预期的收件人。已经导出的文件不会随制作页更新；修改内容或升级版本后需重新导出。
 
-贺卡中的音乐从本项目的公开站点加载，Three.js、手势模型及字体也使用在线资源，因此观看时需要网络。摄像头功能需要浏览器授权和安全上下文，建议通过 HTTPS 地址打开贺卡。
+导出的贺卡从制作页所在站点加载音乐、Three.js 和手势模型，因此观看时需要能访问该站点。摄像头功能需要浏览器授权和安全上下文，建议通过 HTTPS 地址打开贺卡。
 
 ## 手势操作
 
@@ -46,7 +46,11 @@
 
     python -m http.server 8765
 
-然后打开 http://localhost:8765/ 。请通过网页服务访问制作页，不要直接双击 index.html。摄像头需要 localhost 或 HTTPS 等安全上下文；Three.js 和 MediaPipe 还需要联网加载。
+然后打开 http://localhost:8765/ 。请通过网页服务访问制作页，不要直接双击 index.html。摄像头需要 localhost 或 HTTPS 等安全上下文；Three.js、MediaPipe 运行文件和手势模型由项目的 vendor/ 目录提供。
+
+### 部署到 GitHub Pages
+
+发布时须把 index.html、css/、js/、assets/ 和 vendor/ 一起上传。vendor/ 包含 3D 场景和手势所需文件，漏传会导致页面启动失败。项目站点使用仓库子路径时，页面中的相对路径会随站点路径解析。GitHub Pages 在部分网络环境下仍可能无法访问；本地化依赖解决的是页面额外连接外部 CDN 的问题。
 
 可选参数：
 
@@ -76,8 +80,9 @@
 | assets/merry-christmas.m4a | 圣诞音乐 |
 | assets/default-*.png | 公开站点默认展示的三张照片 |
 | images/ | 可选的本地预置照片 |
+| vendor/ | 本地提供的 Three.js、MediaPipe 运行文件与手势模型 |
 
-页面通过 import map 从 CDN 加载 Three.js 0.160 和 MediaPipe Tasks Vision 0.10.3。渲染器按设备选择粒子数量与分辨率。
+页面通过 import map 从项目的 vendor/ 目录加载 Three.js 0.160 和 MediaPipe Tasks Vision 0.10.3。渲染器按设备选择粒子数量与分辨率。
 
 ## 来源与许可
 
